@@ -68,9 +68,11 @@ document.querySelectorAll('select.methods').forEach(s => { s.innerHTML = Object.
 $('#filters').innerHTML = Object.entries(Loto.FILTERS).map(([k, f]) => `<label><input type="checkbox" name="${k}"> ${f.label}</label>`).join('');
 const zoneToggle = () => { const m = $('#pm').value; $('#pdesc').textContent = DESC[m]; $('.zoneopts').classList.toggle('on', m === 'zone'); $('.baseopt').classList.toggle('on', BASED.includes(m)); };
 $('#pm').onchange = zoneToggle; zoneToggle();
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.tabs button, .tab').forEach(x => x.classList.remove('on'));
-  b.classList.add('on'); $('#' + b.dataset.tab).classList.add('on');
+document.querySelectorAll('.tabs [role=tab]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs [role=tab]').forEach(x => { x.classList.remove('on'); x.setAttribute('aria-selected', 'false'); });
+  document.querySelectorAll('.tab').forEach(x => { x.classList.remove('on'); x.hidden = true; });
+  b.classList.add('on'); b.setAttribute('aria-selected', 'true');
+  const p = $('#' + b.dataset.tab); p.classList.add('on'); p.hidden = false;
 });
 function barChart(s, top) {
   const v = Array.from(s).slice(1), max = Math.max(...v), min = Math.min(...v);

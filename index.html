@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f2a44">
+<meta name="description" content="ロト6 の過去の当選番号から予測・検証・収支シミュレーションを行う">
 <title>ロト6 予測ラボ</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -18,11 +20,11 @@
   <p id="msg" class="desc"></p>
 </header>
 
-<nav class="tabs">
-  <button data-tab="money" class="on">買い続けたら?</button>
-  <button data-tab="predict">次回予測</button>
-  <button data-tab="sim">当たった?検証</button>
-  <button data-tab="stats">統計</button>
+<nav class="tabs" role="tablist" aria-label="機能">
+  <button role="tab" id="tab-money" aria-controls="money" aria-selected="true" data-tab="money" class="on">買い続けたら?</button>
+  <button role="tab" id="tab-predict" aria-controls="predict" aria-selected="false" data-tab="predict">次回予測</button>
+  <button role="tab" id="tab-sim" aria-controls="sim" aria-selected="false" data-tab="sim">当たった?検証</button>
+  <button role="tab" id="tab-stats" aria-controls="stats" aria-selected="false" data-tab="stats">統計</button>
 </nav>
 
 <div class="bar">
@@ -32,13 +34,13 @@
 </div>
 
 <main>
-<section id="money" class="tab on">
+<section id="money" class="tab on" role="tabpanel" aria-labelledby="tab-money">
   <form id="mf" class="sentence">
     <p>
-      <select name="method" class="methods"></select> で、
-      1回に <input name="tickets" type="number" min="1" max="100" value="5"> 枚(1枚 200円)を、
-      第 <input name="from" type="number" min="2"> 回から
-      第 <input name="to" type="number" min="2"> 回まで買い続けたら?
+      <select name="method" class="methods" aria-label="手法"></select> で、
+      1回に <input name="tickets" type="number" min="1" max="100" value="5" aria-label="1 回あたりの購入枚数"> 枚(1枚 200円)を、
+      第 <input name="from" type="number" min="2" aria-label="開始回"> 回から
+      第 <input name="to" type="number" min="2" aria-label="終了回"> 回まで買い続けたら?
     </p>
     <p class="presets">期間: <button type="button" data-n="104">直近1年</button><button type="button" data-n="312">直近3年</button><button type="button" data-n="520">直近5年</button><button type="button" data-n="0">全期間</button></p>
     <p><button class="go">計算する</button> <button type="button" id="mcmp">全手法で比べる</button> <span class="desc">比べる表は、フィルターを付けているときは「なし/あり」の 2 行、選んだ手法については口の組み方ごとの行も出す</span></p>
@@ -46,7 +48,7 @@
   <div id="mout"></div>
 </section>
 
-<section id="predict" class="tab">
+<section id="predict" class="tab" role="tabpanel" aria-labelledby="tab-predict" hidden>
   <form id="pf" class="controls">
     <label>手法 <select name="method" id="pm" class="methods"></select></label>
     <label>直近 n 回(0=全期間) <input name="window" type="number" min="0" value="0"></label>
@@ -64,7 +66,7 @@
   <div id="pout"></div>
 </section>
 
-<section id="sim" class="tab">
+<section id="sim" class="tab" role="tabpanel" aria-labelledby="tab-sim" hidden>
   <h2>1 回分の検証</h2>
   <form id="sf1" class="controls">
     <label>第 <input name="upto" type="number" min="1" value="100"> 回まで学習 → 次回を照合</label>
@@ -85,7 +87,7 @@
   <div id="sout2"></div>
 </section>
 
-<section id="stats" class="tab">
+<section id="stats" class="tab" role="tabpanel" aria-labelledby="tab-stats" hidden>
   <form id="stf" class="controls">
     <label>直近 n 回(0=全期間) <input name="window" type="number" min="0" value="0"></label>
     <button>更新</button>
