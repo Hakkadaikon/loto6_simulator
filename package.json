@@ -1,0 +1,12 @@
+{
+  "name": "loto6-simulator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ロト6 予測ラボ: 過去の当選番号から予測・検証・収支シミュレーションを行う静的 web アプリ",
+  "scripts": {
+    "test": "node test.js && node test_update.js",
+    "start": "python3 -m http.server 8000",
+    "update": "node update.js"
+  },
+  "license": "MIT"
+}
