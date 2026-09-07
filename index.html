@@ -3,102 +3,145 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1f2a44">
+<meta name="theme-color" content="#0051e0">
 <meta name="description" content="ロト6 の過去の当選番号から予測・検証・収支シミュレーションを行う">
 <title>ロト6 予測ラボ</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="vendor/liftkit/liftkit.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <h1>ロト6 予測ラボ</h1>
-  <p id="status">loto6.csv 読込中…</p>
-  <div class="tools">
-    <button id="fetch" type="button">最新回を取得</button>
-    <label class="file">CSV を追加読込 <input type="file" id="file" accept=".csv,text/csv"></label>
-    <button id="save" type="button">CSV を保存</button>
+<header data-lk-component="section" data-lk-section-py="sm" data-lk-section-px="md" class="bg-surfacecontainerlow">
+  <div class="container">
+    <div data-lk-component="row" data-lk-row-align-items="center" data-lk-row-justify-content="space-between" data-lk-row-gap="md" data-lk-row-wrap-children="true">
+      <div>
+        <h1 class="title1-bold">ロト6 予測ラボ</h1>
+        <p id="status" class="label color-onsurfacevariant mt-2xs">loto6.csv 読込中…</p>
+      </div>
+      <div class="tools" data-lk-component="row" data-lk-row-gap="xs" data-lk-row-wrap-children="true">
+        <button id="fetch" type="button" data-lk-component="button" data-lk-button-variant="outline" data-lk-button-size="md" class="color-primary"><div data-lk-button-content-wrap="true"><span>最新回を取得</span></div><div data-lk-component="state-layer" class="bg-primary"></div></button>
+        <label for="file" data-lk-component="button" data-lk-button-variant="outline" data-lk-button-size="md" class="color-primary"><div data-lk-button-content-wrap="true"><span>CSV を追加読込</span></div><div data-lk-component="state-layer" class="bg-primary"></div></label>
+        <input type="file" id="file" accept=".csv,text/csv" class="visually-hidden">
+        <button id="save" type="button" data-lk-component="button" data-lk-button-variant="outline" data-lk-button-size="md" class="color-primary"><div data-lk-button-content-wrap="true"><span>CSV を保存</span></div><div data-lk-component="state-layer" class="bg-primary"></div></button>
+      </div>
+    </div>
+    <p id="msg" class="label mt-xs" role="status"></p>
   </div>
-  <p id="msg" class="desc"></p>
 </header>
 
-<nav class="tabs" role="tablist" aria-label="機能">
-  <button role="tab" id="tab-money" aria-controls="money" aria-selected="true" data-tab="money" class="on">買い続けたら?</button>
-  <button role="tab" id="tab-predict" aria-controls="predict" aria-selected="false" data-tab="predict">次回予測</button>
-  <button role="tab" id="tab-sim" aria-controls="sim" aria-selected="false" data-tab="sim">当たった?検証</button>
-  <button role="tab" id="tab-stats" aria-controls="stats" aria-selected="false" data-tab="stats">統計</button>
+<nav class="container tabs mt-md" role="tablist" aria-label="機能">
+  <button role="tab" id="tab-money" aria-controls="money" aria-selected="true" data-tab="money" class="on" data-lk-component="button" data-lk-button-size="md"><div data-lk-button-content-wrap="true"><span>買い続けたら?</span></div><div data-lk-component="state-layer" class="bg-primary"></div></button>
+  <button role="tab" id="tab-predict" aria-controls="predict" aria-selected="false" data-tab="predict" data-lk-component="button" data-lk-button-size="md"><div data-lk-button-content-wrap="true"><span>次回予測</span></div><div data-lk-component="state-layer" class="bg-primary"></div></button>
+  <button role="tab" id="tab-sim" aria-controls="sim" aria-selected="false" data-tab="sim" data-lk-component="button" data-lk-button-size="md"><div data-lk-button-content-wrap="true"><span>当たった?検証</span></div><div data-lk-component="state-layer" class="bg-primary"></div></button>
+  <button role="tab" id="tab-stats" aria-controls="stats" aria-selected="false" data-tab="stats" data-lk-component="button" data-lk-button-size="md"><div data-lk-button-content-wrap="true"><span>統計</span></div><div data-lk-component="state-layer" class="bg-primary"></div></button>
 </nav>
 
-<div class="bar">
-  <span class="barlabel">形フィルター(全タブ共通)</span>
-  <span id="filters"></span>
-  <label class="barsel">口の組み方 <select id="layout"><option value="independent">独立(1 口目は上位、以降はスコア比例)</option><option value="axis1">軸 1 個 + 流し</option><option value="axis2">軸 2 個 + 流し</option><option value="wheel">短縮ホイール(候補 12 個)</option></select></label>
+<div class="container mt-sm">
+  <div class="bar" data-lk-component="card" data-lk-card-variant="outline" data-lk-card-scale-factor="body" data-lk-card-material="flat">
+    <div data-lk-card-element="padding-box" class="bar-inner">
+      <span class="label color-onsurfacevariant">形フィルター(全タブ共通)</span>
+      <span id="filters" class="label"></span>
+      <label class="barsel label" for="layout">口の組み方
+        <select id="layout"><option value="independent">独立(1 口目は上位、以降はスコア比例)</option><option value="axis1">軸 1 個 + 流し</option><option value="axis2">軸 2 個 + 流し</option><option value="wheel">短縮ホイール(候補 12 個)</option></select>
+      </label>
+    </div>
+  </div>
 </div>
 
-<main>
+<main class="container mt-sm">
 <section id="money" class="tab on" role="tabpanel" aria-labelledby="tab-money">
-  <form id="mf" class="sentence">
-    <p>
-      <select name="method" class="methods" aria-label="手法"></select> で、
-      1回に <input name="tickets" type="number" min="1" max="100" value="5" aria-label="1 回あたりの購入枚数"> 枚(1枚 200円)を、
-      第 <input name="from" type="number" min="2" aria-label="開始回"> 回から
-      第 <input name="to" type="number" min="2" aria-label="終了回"> 回まで買い続けたら?
-    </p>
-    <p class="presets">期間: <button type="button" data-n="104">直近1年</button><button type="button" data-n="312">直近3年</button><button type="button" data-n="520">直近5年</button><button type="button" data-n="0">全期間</button></p>
-    <p><button class="go">計算する</button> <button type="button" id="mcmp">全手法で比べる</button> <span class="desc">比べる表は、フィルターを付けているときは「なし/あり」の 2 行、選んだ手法については口の組み方ごとの行も出す</span></p>
+  <form id="mf" class="sentence" data-lk-component="card" data-lk-card-variant="fill" data-lk-card-scale-factor="heading" data-lk-card-material="flat">
+    <div data-lk-card-element="padding-box" class="bg-surfacecontainerlow">
+      <p class="heading">
+        <select name="method" class="methods" aria-label="手法"></select> で、
+        1回に <input name="tickets" type="number" min="1" max="100" value="5" aria-label="1 回あたりの購入枚数"> 枚(1枚 200円)を、
+        第 <input name="from" type="number" min="2" aria-label="開始回"> 回から
+        第 <input name="to" type="number" min="2" aria-label="終了回"> 回まで買い続けたら?
+      </p>
+      <p class="presets label color-onsurfacevariant mt-sm">期間:
+        <button type="button" data-n="104" data-lk-component="button" data-lk-button-variant="outline" data-lk-button-size="md"><div data-lk-button-content-wrap="true"><span>直近1年</span></div><div data-lk-component="state-layer" class="bg-primary"></div></button>
+        <button type="button" data-n="312" data-lk-component="button" data-lk-button-variant="outline" data-lk-button-size="md"><div data-lk-button-content-wrap="true"><span>直近3年</span></div><div data-lk-component="state-layer" class="bg-primary"></div></button>
+        <button type="button" data-n="520" data-lk-component="button" data-lk-button-variant="outline" data-lk-button-size="md"><div data-lk-button-content-wrap="true"><span>直近5年</span></div><div data-lk-component="state-layer" class="bg-primary"></div></button>
+        <button type="button" data-n="0" data-lk-component="button" data-lk-button-variant="outline" data-lk-button-size="md"><div data-lk-button-content-wrap="true"><span>全期間</span></div><div data-lk-component="state-layer" class="bg-primary"></div></button>
+      </p>
+      <p class="actions mt-sm">
+        <button data-lk-component="button" data-lk-button-variant="fill" data-lk-button-size="lg" class="go bg-primary color-onprimary"><div data-lk-button-content-wrap="true"><span>計算する</span></div><div data-lk-component="state-layer" class="bg-onprimary"></div></button>
+        <button type="button" id="mcmp" data-lk-component="button" data-lk-button-variant="outline" data-lk-button-size="md" class="color-primary"><div data-lk-button-content-wrap="true"><span>全手法で比べる</span></div><div data-lk-component="state-layer" class="bg-primary"></div></button>
+      </p>
+      <p class="caption color-onsurfacevariant mt-xs">比べる表は、フィルターを付けているときは「なし/あり」の 2 行、選んだ手法については口の組み方ごとの行も出す。</p>
+    </div>
   </form>
-  <div id="mout"></div>
+  <div id="mout" class="mt-md"></div>
 </section>
 
 <section id="predict" class="tab" role="tabpanel" aria-labelledby="tab-predict" hidden>
-  <form id="pf" class="controls">
-    <label>手法 <select name="method" id="pm" class="methods"></select></label>
-    <label>直近 n 回(0=全期間) <input name="window" type="number" min="0" value="0"></label>
-    <label>EWMA 減衰 α <input name="alpha" type="number" min="0.5" max="0.999" step="0.001" value="0.95"></label>
-    <label>候補セット数 <input name="sets" type="number" min="1" max="20" value="5"></label>
-    <label>乱数 seed <input name="seed" type="number" value="1"></label>
-    <span class="zoneopts">
-      <label>ゾーン <select name="zones"><option value="auto">自動(最多)</option><option value="LM">低+中</option><option value="MH">中+高</option><option value="LH">低+高</option></select></label>
-      <label>奇数の個数 <select name="odd"><option value="auto">自動(最多)</option><option>0</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
-      </span>
-    <label class="baseopt">枠内の並べ方 <select name="base"><option value="freq">出現頻度</option><option value="gap">未出現期間</option><option value="ewma">EWMA</option><option value="ensemble">合議</option><option value="golden">ゴールデンゾーン</option><option value="random">ランダム</option></select></label>
-    <button>次回を予測</button>
+  <form id="pf" class="controls" data-lk-component="card" data-lk-card-variant="fill" data-lk-card-scale-factor="heading" data-lk-card-material="flat">
+    <div data-lk-card-element="padding-box" class="bg-surfacecontainerlow">
+      <div class="fields">
+        <div data-lk-component="text-input"><label for="pm" class="label">手法</label><div data-lk-text-input-el="input-wrap"><select name="method" id="pm" class="methods"></select></div></div>
+        <div data-lk-component="text-input"><label for="pf-window" class="label">直近 n 回(0=全期間)</label><div data-lk-text-input-el="input-wrap"><input id="pf-window" name="window" type="number" min="0" value="0"><div data-lk-component="state-layer" style="background-color:currentColor"></div></div></div>
+        <div data-lk-component="text-input"><label for="pf-alpha" class="label">EWMA 減衰 α</label><div data-lk-text-input-el="input-wrap"><input id="pf-alpha" name="alpha" type="number" min="0.5" max="0.999" step="0.001" value="0.95"><div data-lk-component="state-layer" style="background-color:currentColor"></div></div></div>
+        <div data-lk-component="text-input"><label for="pf-sets" class="label">候補セット数</label><div data-lk-text-input-el="input-wrap"><input id="pf-sets" name="sets" type="number" min="1" max="20" value="5"><div data-lk-component="state-layer" style="background-color:currentColor"></div></div></div>
+        <div data-lk-component="text-input"><label for="pf-seed" class="label">乱数 seed</label><div data-lk-text-input-el="input-wrap"><input id="pf-seed" name="seed" type="number" value="1"><div data-lk-component="state-layer" style="background-color:currentColor"></div></div></div>
+        <div class="zoneopts" data-lk-component="text-input"><label for="pf-zones" class="label">ゾーン</label><div data-lk-text-input-el="input-wrap"><select id="pf-zones" name="zones"><option value="auto">自動(最多)</option><option value="LM">低+中</option><option value="MH">中+高</option><option value="LH">低+高</option></select></div></div>
+        <div class="zoneopts" data-lk-component="text-input"><label for="pf-odd" class="label">奇数の個数</label><div data-lk-text-input-el="input-wrap"><select id="pf-odd" name="odd"><option value="auto">自動(最多)</option><option>0</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></div></div>
+        <div class="baseopt" data-lk-component="text-input"><label for="pf-base" class="label">枠内の並べ方</label><div data-lk-text-input-el="input-wrap"><select id="pf-base" name="base"><option value="freq">出現頻度</option><option value="gap">未出現期間</option><option value="ewma">EWMA</option><option value="ensemble">合議</option><option value="golden">ゴールデンゾーン</option><option value="random">ランダム</option></select></div></div>
+      </div>
+      <p id="pdesc" class="callout color-onsurfacevariant mt-sm"></p>
+      <p class="actions mt-sm"><button data-lk-component="button" data-lk-button-variant="fill" data-lk-button-size="lg" class="bg-primary color-onprimary"><div data-lk-button-content-wrap="true"><span>次回を予測</span></div><div data-lk-component="state-layer" class="bg-onprimary"></div></button></p>
+    </div>
   </form>
-  <p id="pdesc" class="desc"></p>
-  <div id="pout"></div>
+  <div id="pout" class="mt-md"></div>
 </section>
 
 <section id="sim" class="tab" role="tabpanel" aria-labelledby="tab-sim" hidden>
-  <h2>1 回分の検証</h2>
-  <form id="sf1" class="controls">
-    <label>第 <input name="upto" type="number" min="1" value="100"> 回まで学習 → 次回を照合</label>
-    <label>手法 <select name="method" id="sm1" class="methods"></select></label>
-    <label>直近 n 回 <input name="window" type="number" min="0" value="0"></label>
-    <button>検証</button>
+  <form id="sf1" class="controls" data-lk-component="card" data-lk-card-variant="fill" data-lk-card-scale-factor="heading" data-lk-card-material="flat">
+    <div data-lk-card-element="padding-box" class="bg-surfacecontainerlow">
+      <h2 class="heading">1 回分の検証</h2>
+      <p class="callout color-onsurfacevariant mt-2xs">第 N 回までのデータで学習し、第 N+1 回の当選番号と照合する。</p>
+      <div class="fields mt-sm">
+        <div data-lk-component="text-input"><label for="sf1-upto" class="label">第 N 回まで学習</label><div data-lk-text-input-el="input-wrap"><input id="sf1-upto" name="upto" type="number" min="1" value="100"><div data-lk-component="state-layer" style="background-color:currentColor"></div></div></div>
+        <div data-lk-component="text-input"><label for="sm1" class="label">手法</label><div data-lk-text-input-el="input-wrap"><select name="method" id="sm1" class="methods"></select></div></div>
+        <div data-lk-component="text-input"><label for="sf1-window" class="label">直近 n 回</label><div data-lk-text-input-el="input-wrap"><input id="sf1-window" name="window" type="number" min="0" value="0"><div data-lk-component="state-layer" style="background-color:currentColor"></div></div></div>
+      </div>
+      <p class="actions mt-sm"><button data-lk-component="button" data-lk-button-variant="fill" data-lk-button-size="md" class="bg-primary color-onprimary"><div data-lk-button-content-wrap="true"><span>検証</span></div><div data-lk-component="state-layer" class="bg-onprimary"></div></button></p>
+    </div>
   </form>
-  <div id="sout1"></div>
+  <div id="sout1" class="mt-md"></div>
 
-  <h2>期間バックテスト(全手法比較)</h2>
-  <form id="sf2" class="controls">
-    <label>第 <input name="from" type="number" min="2" value="101"> 回 〜</label>
-    <label>第 <input name="to" type="number" min="2" value="200"> 回</label>
-    <label>直近 n 回 <input name="window" type="number" min="0" value="0"></label>
-    <button>全手法で実行</button>
+  <form id="sf2" class="controls mt-lg" data-lk-component="card" data-lk-card-variant="fill" data-lk-card-scale-factor="heading" data-lk-card-material="flat">
+    <div data-lk-card-element="padding-box" class="bg-surfacecontainerlow">
+      <h2 class="heading">期間バックテスト(全手法比較)</h2>
+      <p class="callout color-onsurfacevariant mt-2xs">各回をその直前までのデータで予測し、実際の当選番号と照合。基準線(理論値)は 43 個から無作為に 6 個選んだ場合の超幾何分布。</p>
+      <div class="fields mt-sm">
+        <div data-lk-component="text-input"><label for="sf2-from" class="label">開始回</label><div data-lk-text-input-el="input-wrap"><input id="sf2-from" name="from" type="number" min="2" value="101"><div data-lk-component="state-layer" style="background-color:currentColor"></div></div></div>
+        <div data-lk-component="text-input"><label for="sf2-to" class="label">終了回</label><div data-lk-text-input-el="input-wrap"><input id="sf2-to" name="to" type="number" min="2" value="200"><div data-lk-component="state-layer" style="background-color:currentColor"></div></div></div>
+        <div data-lk-component="text-input"><label for="sf2-window" class="label">直近 n 回</label><div data-lk-text-input-el="input-wrap"><input id="sf2-window" name="window" type="number" min="0" value="0"><div data-lk-component="state-layer" style="background-color:currentColor"></div></div></div>
+      </div>
+      <p class="actions mt-sm"><button data-lk-component="button" data-lk-button-variant="fill" data-lk-button-size="md" class="bg-primary color-onprimary"><div data-lk-button-content-wrap="true"><span>全手法で実行</span></div><div data-lk-component="state-layer" class="bg-onprimary"></div></button></p>
+    </div>
   </form>
-  <p class="desc">各回をその直前までのデータで予測し、実際の当選番号と照合。基準線(理論値)は 43 個から無作為に 6 個選んだ場合の超幾何分布。</p>
-  <div id="sout2"></div>
+  <div id="sout2" class="mt-md"></div>
 </section>
 
 <section id="stats" class="tab" role="tabpanel" aria-labelledby="tab-stats" hidden>
-  <form id="stf" class="controls">
-    <label>直近 n 回(0=全期間) <input name="window" type="number" min="0" value="0"></label>
-    <button>更新</button>
+  <form id="stf" class="controls" data-lk-component="card" data-lk-card-variant="fill" data-lk-card-scale-factor="heading" data-lk-card-material="flat">
+    <div data-lk-card-element="padding-box" class="bg-surfacecontainerlow">
+      <div class="fields">
+        <div data-lk-component="text-input"><label for="stf-window" class="label">直近 n 回(0=全期間)</label><div data-lk-text-input-el="input-wrap"><input id="stf-window" name="window" type="number" min="0" value="0"><div data-lk-component="state-layer" style="background-color:currentColor"></div></div></div>
+        <p class="actions"><button data-lk-component="button" data-lk-button-variant="fill" data-lk-button-size="md" class="bg-primary color-onprimary"><div data-lk-button-content-wrap="true"><span>更新</span></div><div data-lk-component="state-layer" class="bg-onprimary"></div></button></p>
+      </div>
+    </div>
   </form>
-  <div id="stout"></div>
+  <div id="stout" class="mt-md"></div>
 </section>
 </main>
 
-<footer>
+<footer class="container mt-xl mb-xl caption color-onsurfacevariant">
   <p>ロト6 の抽選は独立な無作為試行。どの手法も期待一致数は理論値 6×6/43 ≒ 0.84 個を上回らない。「買い続けたら?」タブで確認できる。</p>
-  <p>file:// で開くと CSV の自動読込が失敗する。<code>python3 -m http.server</code> で開くか「CSV を追加読込」で loto6.csv を選ぶ。最新回の取り込みはブラウザで失敗したら <code>node update.js</code>。</p>
+  <p class="mt-2xs">file:// で開くと CSV の自動読込が失敗する。<code>python3 -m http.server</code> で開くか「CSV を追加読込」で loto6.csv を選ぶ。最新回の取り込みはブラウザで失敗したら <code>node update.js</code>。</p>
+  <p class="mt-2xs">UI は <a href="https://github.com/Chainlift/liftkit" class="is-link">LiftKit</a>(Apache-2.0)の CSS を使用。</p>
 </footer>
 
 <script src="predict.js"></script>
