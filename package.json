@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node test.js && node test_update.js",
     "start": "python3 -m http.server 8000",
-    "update": "node update.js"
+    "update": "node update.js",
+    "test:ui": "node test_ui.js"
   },
   "license": "MIT"
 }
