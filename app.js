@@ -32,7 +32,7 @@ const pct = x => (x * 100).toFixed(2) + '%';
 const opts = f => ({ ...gopts(), window: +f.window?.value || 0, alpha: +f.alpha?.value || 0.95, seed: +f.seed?.value || 1, zones: f.zones?.value, odd: f.odd?.value, base: f.base?.value });
 // 共通バー: 形フィルターと口の組み方
 const gopts = () => { const f = {}; document.querySelectorAll('#filters input').forEach(c => { f[c.name] = c.checked; }); const l = $('#layout').value; return { filters: f, layout: l.startsWith('axis') ? 'axis' : l, axis: +l.slice(-1) || 1, anyFilter: Object.values(f).some(Boolean) }; };
-const msg = (t, err) => { $('#msg').textContent = t; $('#msg').style.color = err ? 'var(--acc)' : ''; };
+const msg = (t, err) => { $('#msg').textContent = t; $('#msg').classList.toggle('error', !!err); };
 
 // --- データ ---
 function setData(text, src) {
@@ -77,7 +77,7 @@ document.querySelectorAll('.tabs [role=tab]').forEach(b => b.onclick = () => {
 function barChart(s, top) {
   const v = Array.from(s).slice(1), max = Math.max(...v), min = Math.min(...v);
   let h = '<div class="bars">';
-  for (let n = 1; n <= 43; n++) h += `<div class="bar ${top.includes(n) ? 'top' : ''}">${n}: ${fmt(s[n])}<i style="width:${max > min ? (s[n] - min) / (max - min) * 100 : 100}%"></i></div>`;
+  for (let n = 1; n <= 43; n++) h += `<div class="bar-item ${top.includes(n) ? 'top' : ''}">${n}: ${fmt(s[n])}<i style="width:${max > min ? (s[n] - min) / (max - min) * 100 : 100}%"></i></div>`;
   return h + '</div>';
 }
 
@@ -95,36 +95,38 @@ $('#mf').onsubmit = e => {
   const { m, tickets, from, to } = mArgs(), g = gopts(), s = Loto.simulate(draws, m, from, to, tickets, g);
   if (!s.rows.length) { $('#mout').innerHTML = '<p>その期間のデータが無い。</p>'; return; }
   const wins = s.rows.filter(r => r.win);
-  $('#mout').innerHTML = `<h2>${NAME[m]} で 1 回 ${tickets} 枚 × ${s.rows.length} 回(約 ${years(s.rows)} 年)</h2><p class="desc">${condText(g)}</p>
+  $('#mout').innerHTML = `<h2 class="heading result-title">${NAME[m]} で 1 回 ${tickets} 枚 × ${s.rows.length} 回(約 ${years(s.rows)} 年)</h2><p class="callout color-onsurfacevariant mt-2xs">${condText(g)}</p>
     <div class="tiles">
-      <div class="tile"><small>使ったお金</small><b>${yen(s.cost)}</b></div>
-      <div class="tile"><small>当たったお金</small><b>${yen(s.win)}</b></div>
-      <div class="tile ${s.net < 0 ? 'neg' : 'pos'}"><small>収支</small><b>${s.net > 0 ? '+' : ''}${yen(s.net)}</b><small>回収率 ${(s.win / s.cost * 100).toFixed(1)}%</small></div>
-      <div class="tile"><small>当たった回数</small><b>${s.prizes.slice(1).reduce((a, b) => a + b, 0)} 回</b><small>${[1, 2, 3, 4, 5].map(p => `${p}等 ${s.prizes[p]}`).join(' / ')}</small></div>
+      <div class="tile"><small class="label color-onsurfacevariant">使ったお金</small><b>${yen(s.cost)}</b></div>
+      <div class="tile"><small class="label color-onsurfacevariant">当たったお金</small><b>${yen(s.win)}</b></div>
+      <div class="tile ${s.net < 0 ? 'neg' : 'pos'}"><small class="label color-onsurfacevariant">収支</small><b>${s.net > 0 ? '+' : ''}${yen(s.net)}</b><small class="label color-onsurfacevariant">回収率 ${(s.win / s.cost * 100).toFixed(1)}%</small></div>
+      <div class="tile"><small class="label color-onsurfacevariant">当たった回数</small><b>${s.prizes.slice(1).reduce((a, b) => a + b, 0)} 回</b><small class="label color-onsurfacevariant">${[1, 2, 3, 4, 5].map(p => `${p}等 ${s.prizes[p]}`).join(' / ')}</small></div>
     </div>
-    <h3>収支の推移</h3>${lineChart(s.rows.map(r => r.cumWin - r.cumCost))}
+    <h3 class="subheading result-title">収支の推移</h3>${lineChart(s.rows.map(r => r.cumWin - r.cumCost))}
     <details><summary>当たった回の一覧(${wins.length} 回)</summary><div class="wrap"><table><tr><th>回</th><th>日付</th><th>当選番号</th><th>当たった券</th><th>等級</th><th>金額</th><th>累計収支</th></tr>
     ${wins.map(r => `<tr><td>第${r.round}回</td><td>${r.date}</td><td>${balls(drawOf(r.round).nums)}${ball(drawOf(r.round).bonus, 'bonus')}</td><td>${r.hits.map((h, i) => h ? balls(r.tickets[i], drawOf(r.round)) : '').join('')}</td><td>${r.hits.filter(h => h).map(prizeName).join(', ')}</td><td>${yen(r.win)}</td><td>${yen(r.cumWin - r.cumCost)}</td></tr>`).join('')}</table></div></details>
-    <p class="desc">賞金はその回の実績額(当選者がいなかった等級は想定額 1等 2億 / 2等 1000万 / 3等 30万 / 4等 6,800 円 / 5等 1,000 円)。1 枚目はスコア上位、2 枚目以降はスコアに比例した抽出。</p>`;
+    <p class="callout color-onsurfacevariant mt-2xs">賞金はその回の実績額(当選者がいなかった等級は想定額 1等 2億 / 2等 1000万 / 3等 30万 / 4等 6,800 円 / 5等 1,000 円)。1 枚目はスコア上位、2 枚目以降はスコアに比例した抽出。</p>`;
 };
 const drawOf = rd => draws[rd - 1] && draws[rd - 1].round === rd ? draws[rd - 1] : draws.find(d => d.round === rd);
 function lineChart(v) {
-  const W = 800, H = 160, min = Math.min(0, ...v), max = Math.max(0, ...v), y = x => H - 10 - (x - min) / (max - min || 1) * (H - 20);
+  const W = 800, H = 160, min = Math.min(0, ...v), max = Math.max(0, ...v), y = x => H - 6 - (x - min) / (max - min || 1) * (H - 12);
   const pts = v.map((x, i) => `${(i / Math.max(1, v.length - 1) * W).toFixed(1)},${y(x).toFixed(1)}`).join(' ');
-  return `<svg class="line" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#bbb" stroke-dasharray="4"/><polyline fill="none" stroke="${v[v.length - 1] < 0 ? '#c0392b' : '#1e8449'}" stroke-width="2" points="${pts}"/><text x="4" y="14" font-size="12" fill="#666">${yen(max)}</text><text x="4" y="${H - 2}" font-size="12" fill="#666">${yen(min)}</text></svg>`;
+  return `<div class="chart-labels label color-onsurfacevariant"><span>最高 ${yen(max)}</span><span>最低 ${yen(min)}</span></div>
+    <svg class="line" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="累計収支の推移"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--lk-outline)" stroke-dasharray="4"/><polyline fill="none" stroke="${v[v.length - 1] < 0 ? 'var(--lk-error)' : 'var(--lk-success, #1e8449)'}" stroke-width="2" vector-effect="non-scaling-stroke" points="${pts}"/></svg>
+    <div class="chart-labels caption color-onsurfacevariant"><span>開始</span><span>点線は収支 0 円</span><span>終了</span></div>`;
 }
 $('#mcmp').onclick = () => {
   if (!draws.length) return;
   const { m: sel, tickets, from, to } = mArgs(), g = gopts();
-  const row = (label, s) => `<tr><td>${label}</td><td>${yen(s.cost)}</td><td>${yen(s.win)}</td><td style="color:${s.net < 0 ? 'var(--acc)' : '#1e8449'}">${yen(s.net)}</td><td>${(s.win / s.cost * 100).toFixed(1)}%</td>${[1, 2, 3, 4, 5].map(p => `<td>${s.prizes[p]}</td>`).join('')}</tr>`;
-  let h = `<h2>全手法で比べる: 1 回 ${tickets} 枚、第${from}回〜第${to}回</h2><p class="desc">${condText(g)}</p><div class="wrap"><table><tr><th>手法</th><th>使ったお金</th><th>当たったお金</th><th>収支</th><th>回収率</th><th>1等</th><th>2等</th><th>3等</th><th>4等</th><th>5等</th></tr>`;
+  const row = (label, s) => `<tr><td>${label}</td><td>${yen(s.cost)}</td><td>${yen(s.win)}</td><td class="${s.net < 0 ? 'neg-text' : 'pos-text'}">${yen(s.net)}</td><td>${(s.win / s.cost * 100).toFixed(1)}%</td>${[1, 2, 3, 4, 5].map(p => `<td>${s.prizes[p]}</td>`).join('')}</tr>`;
+  let h = `<h2 class="heading result-title">全手法で比べる: 1 回 ${tickets} 枚、第${from}回〜第${to}回</h2><p class="callout color-onsurfacevariant mt-2xs">${condText(g)}</p><div class="wrap"><table><tr><th>手法</th><th>使ったお金</th><th>当たったお金</th><th>収支</th><th>回収率</th><th>1等</th><th>2等</th><th>3等</th><th>4等</th><th>5等</th></tr>`;
   for (const m of Object.keys(Loto.METHODS)) {
     if (g.anyFilter) h += row(`${NAME[m]}(フィルターなし)`, Loto.simulate(draws, m, from, to, tickets, { ...g, filters: {} }));
     h += row(`${NAME[m]}${g.anyFilter ? '(フィルターあり)' : ''}`, Loto.simulate(draws, m, from, to, tickets, g));
   }
   h += `<tr><th colspan="10">${NAME[sel]} を口の組み方ごとに</th></tr>`;
   for (const [l, name] of Object.entries(LAYOUT_NAME)) h += row(`${NAME[sel]} / ${name}`, Loto.simulate(draws, sel, from, to, tickets, { ...g, layout: l.startsWith('axis') ? 'axis' : l, axis: +l.slice(-1) || 1 }));
-  $('#mout').innerHTML = h + '</table></div><p class="desc">ロト6 の払戻率は約 45%。長く買えばどの手法も回収率はそこへ近づく。短い期間では 3 等・4 等が数本動くだけで回収率が大きく変わる。</p>';
+  $('#mout').innerHTML = h + '</table></div><p class="callout color-onsurfacevariant mt-2xs">ロト6 の払戻率は約 45%。長く買えばどの手法も回収率はそこへ近づく。短い期間では 3 等・4 等が数本動くだけで回収率が大きく変わる。</p>';
 };
 
 // --- 次回予測 ---
@@ -134,14 +136,14 @@ $('#pf').onsubmit = e => {
   const s = Loto.METHODS[m](draws, o);
   const first = Loto.pick(s, o), top = Loto.top(s), next = draws[draws.length - 1].round + 1;
   const sets = (Loto.LAYOUTS[o.layout] || Loto.LAYOUTS.independent)(s, +f.sets.value, rng, o).filter(t => t.join() !== first.join());
-  let h = `<h2>第${next}回 予測(${NAME[m]})</h2><p class="desc">${condText(o)}</p>`;
-  if (s.cons && s.cons.zones) h += `<p class="desc">枠: ゾーン ${{ LM: '低+中', MH: '中+高', LH: '低+高' }[s.cons.zones]}、奇数 ${s.cons.odd} : 偶数 ${6 - s.cons.odd}</p>`;
-  if (s.cons && s.cons.drop !== undefined) h += `<p class="desc">空けるブロック: ${['1〜6', '7〜12', '13〜18', '19〜24', '25〜30', '31〜36', '37〜43'][s.cons.drop]}</p>`;
-  if (s.cons && s.cons.quotas.length === 3 && m === 'quota') h += `<p class="desc">配分: 0 回 ${s.cons.quotas[0].k} 個 / 1 回 ${s.cons.quotas[1].k} 個 / 2 回以上 ${s.cons.quotas[2].k} 個</p>`;
-  h += `<div class="set"><span class="tag">${s.gen ? '生成(本命)' : o.anyFilter && first.join() !== top.join() ? 'フィルター通過の上位' : 'スコア上位 6'}</span>${balls(first)}</div>`;
-  sets.forEach((t, i) => { h += `<div class="set"><span class="tag">${LAYOUT_NAME[$('#layout').value]} 口 ${i + 1}</span>${balls(t)}</div>`; });
-  h += `<h2>全番号スコア${BASED.includes(m) ? '(枠内の並べ方のスコア)' : ''}</h2>` + barChart(s, first);
-  h += `<h2>参考: 無作為 6 個の一致数の理論確率</h2><div class="wrap"><table><tr><th>一致数</th>${[0, 1, 2, 3, 4, 5, 6].map(k => `<th>${k}</th>`).join('')}</tr><tr><td>確率</td>${[0, 1, 2, 3, 4, 5, 6].map(k => `<td>${pct(Loto.hypergeom(k))}</td>`).join('')}</tr></table></div>`;
+  let h = `<h2 class="heading result-title">第${next}回 予測(${NAME[m]})</h2><p class="callout color-onsurfacevariant mt-2xs">${condText(o)}</p>`;
+  if (s.cons && s.cons.zones) h += `<p class="callout color-onsurfacevariant mt-2xs">枠: ゾーン ${{ LM: '低+中', MH: '中+高', LH: '低+高' }[s.cons.zones]}、奇数 ${s.cons.odd} : 偶数 ${6 - s.cons.odd}</p>`;
+  if (s.cons && s.cons.drop !== undefined) h += `<p class="callout color-onsurfacevariant mt-2xs">空けるブロック: ${['1〜6', '7〜12', '13〜18', '19〜24', '25〜30', '31〜36', '37〜43'][s.cons.drop]}</p>`;
+  if (s.cons && s.cons.quotas.length === 3 && m === 'quota') h += `<p class="callout color-onsurfacevariant mt-2xs">配分: 0 回 ${s.cons.quotas[0].k} 個 / 1 回 ${s.cons.quotas[1].k} 個 / 2 回以上 ${s.cons.quotas[2].k} 個</p>`;
+  h += `<div class="set"><span class="tag label color-onsurfacevariant">${s.gen ? '生成(本命)' : o.anyFilter && first.join() !== top.join() ? 'フィルター通過の上位' : 'スコア上位 6'}</span>${balls(first)}</div>`;
+  sets.forEach((t, i) => { h += `<div class="set"><span class="tag label color-onsurfacevariant">${LAYOUT_NAME[$('#layout').value]} 口 ${i + 1}</span>${balls(t)}</div>`; });
+  h += `<h2 class="heading result-title">全番号スコア${BASED.includes(m) ? '(枠内の並べ方のスコア)' : ''}</h2>` + barChart(s, first);
+  h += `<h2 class="heading result-title">参考: 無作為 6 個の一致数の理論確率</h2><div class="wrap"><table><tr><th>一致数</th>${[0, 1, 2, 3, 4, 5, 6].map(k => `<th>${k}</th>`).join('')}</tr><tr><td>確率</td>${[0, 1, 2, 3, 4, 5, 6].map(k => `<td>${pct(Loto.hypergeom(k))}</td>`).join('')}</tr></table></div>`;
   $('#pout').innerHTML = h;
 };
 
@@ -152,9 +154,9 @@ $('#sf1').onsubmit = e => {
   const r = Loto.backtest(draws, m, upto + 1, upto + 1, opts(f)).rows[0];
   if (!r) { $('#sout1').innerHTML = `<p>第${upto + 1}回のデータが無い。</p>`; return; }
   const a = { nums: r.actual, bonus: r.bonus };
-  $('#sout1').innerHTML = `<h3>第${upto}回までで学習 → 第${r.round}回(${r.date})を照合</h3>
-    <div class="set"><span class="tag">予測 (${NAME[m]})</span>${balls(r.pred, a)}</div>
-    <div class="set"><span class="tag">実際</span>${balls(r.actual)} ボーナス ${ball(r.bonus, 'bonus')}</div>
+  $('#sout1').innerHTML = `<h3 class="subheading result-title">第${upto}回までで学習 → 第${r.round}回(${r.date})を照合</h3>
+    <div class="set"><span class="tag label color-onsurfacevariant">予測 (${NAME[m]})</span>${balls(r.pred, a)}</div>
+    <div class="set"><span class="tag label color-onsurfacevariant">実際</span>${balls(r.actual)} ボーナス ${ball(r.bonus, 'bonus')}</div>
     <p>一致 <b>${r.hit}</b> 個${r.bonusHit ? '(ボーナス一致)' : ''} → <span class="prize">${prizeName(r.prize)}</span>${r.prize ? ` 賞金 ${yen(drawOf(r.round).p[r.prize] || Loto.FALLBACK[r.prize])}` : ''}</p>`;
 };
 $('#sf2').onsubmit = e => {
@@ -179,16 +181,16 @@ function renderStats() {
   const zt = Loto.zoneTheory(), zc = {}, oc = new Array(7).fill(0);
   for (const d of w) { const p = Loto.pattern(d.nums); zc[p] = (zc[p] || 0) + 1; oc[d.nums.filter(n => n % 2).length]++; }
   const ZN = { L: '低のみ', M: '中のみ', H: '高のみ', LM: '低+中', LH: '低+高', MH: '中+高', LMH: '3 ゾーン全部' };
-  $('#stout').innerHTML = `<h2>ゾーン構成(低 1-14 / 中 15-28 / 高 29-43)、${w.length} 回</h2>
+  $('#stout').innerHTML = `<h2 class="heading result-title">ゾーン構成(低 1-14 / 中 15-28 / 高 29-43)、${w.length} 回</h2>
     <div class="wrap"><table><tr><th>型</th>${Object.keys(zt).map(p => `<th>${ZN[p]}</th>`).join('')}</tr>
     <tr><td>実績</td>${Object.keys(zt).map(p => `<td>${zc[p] || 0} 回 (${pct((zc[p] || 0) / w.length)})</td>`).join('')}</tr>
     <tr><td>理論値</td>${Object.keys(zt).map(p => `<td>${pct(zt[p])}</td>`).join('')}</tr></table></div>
-    <p class="desc">2 ゾーンに寄る型は合計 ${pct(((zc.LM || 0) + (zc.LH || 0) + (zc.MH || 0)) / w.length)}(理論値 ${pct(zt.LM + zt.LH + zt.MH)})。3 ゾーンに散る型の方が圧倒的に多い。</p>
-    <h2>奇数の個数</h2>
+    <p class="callout color-onsurfacevariant mt-2xs">2 ゾーンに寄る型は合計 ${pct(((zc.LM || 0) + (zc.LH || 0) + (zc.MH || 0)) / w.length)}(理論値 ${pct(zt.LM + zt.LH + zt.MH)})。3 ゾーンに散る型の方が圧倒的に多い。</p>
+    <h2 class="heading result-title">奇数の個数</h2>
     <div class="wrap"><table><tr><th>奇数</th>${oc.map((_, k) => `<th>${k} : ${6 - k}</th>`).join('')}</tr>
     <tr><td>実績</td>${oc.map(x => `<td>${x} 回 (${pct(x / w.length)})</td>`).join('')}</tr>
     <tr><td>理論値</td>${oc.map((_, k) => `<td>${pct(Loto.oddTheory(k))}</td>`).join('')}</tr></table></div>
-    <h2>出現回数(${o.window || '全'}回)</h2>${barChart(c, Loto.pick(c))}
-    <h2>未出現期間(回)</h2>${barChart(g, Loto.pick(g))}
-    <h2>その他</h2><p>本数字合計の平均 ${avg.toFixed(1)}(理論値 132)</p>`;
+    <h2 class="heading result-title">出現回数(${o.window || '全'}回)</h2>${barChart(c, Loto.pick(c))}
+    <h2 class="heading result-title">未出現期間(回)</h2>${barChart(g, Loto.pick(g))}
+    <h2 class="heading result-title">その他</h2><p>本数字合計の平均 ${avg.toFixed(1)}(理論値 132)</p>`;
 }
