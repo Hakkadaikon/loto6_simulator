@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ロト6 予測ラボ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>ロト6 予測ラボ</h1>
+  <p id="status">loto6.csv 読込中…</p>
+  <div class="tools">
+    <button id="fetch" type="button">最新回を取得</button>
+    <label class="file">CSV を追加読込 <input type="file" id="file" accept=".csv,text/csv"></label>
+    <button id="save" type="button">CSV を保存</button>
+  </div>
+  <p id="msg" class="desc"></p>
+</header>
+
+<nav class="tabs">
+  <button data-tab="money" class="on">買い続けたら?</button>
+  <button data-tab="predict">次回予測</button>
+  <button data-tab="sim">当たった?検証</button>
+  <button data-tab="stats">統計</button>
+</nav>
+
+<div class="bar">
+  <span class="barlabel">形フィルター(全タブ共通)</span>
+  <span id="filters"></span>
+  <label class="barsel">口の組み方 <select id="layout"><option value="independent">独立(1 口目は上位、以降はスコア比例)</option><option value="axis1">軸 1 個 + 流し</option><option value="axis2">軸 2 個 + 流し</option><option value="wheel">短縮ホイール(候補 12 個)</option></select></label>
+</div>
+
+<main>
+<section id="money" class="tab on">
+  <form id="mf" class="sentence">
+    <p>
+      <select name="method" class="methods"></select> で、
+      1回に <input name="tickets" type="number" min="1" max="100" value="5"> 枚(1枚 200円)を、
+      第 <input name="from" type="number" min="2"> 回から
+      第 <input name="to" type="number" min="2"> 回まで買い続けたら?
+    </p>
+    <p class="presets">期間: <button type="button" data-n="104">直近1年</button><button type="button" data-n="312">直近3年</button><button type="button" data-n="520">直近5年</button><button type="button" data-n="0">全期間</button></p>
+    <p><button class="go">計算する</button> <button type="button" id="mcmp">全手法で比べる</button> <span class="desc">比べる表は、フィルターを付けているときは「なし/あり」の 2 行、選んだ手法については口の組み方ごとの行も出す</span></p>
+  </form>
+  <div id="mout"></div>
+</section>
+
+<section id="predict" class="tab">
+  <form id="pf" class="controls">
+    <label>手法 <select name="method" id="pm" class="methods"></select></label>
+    <label>直近 n 回(0=全期間) <input name="window" type="number" min="0" value="0"></label>
+    <label>EWMA 減衰 α <input name="alpha" type="number" min="0.5" max="0.999" step="0.001" value="0.95"></label>
+    <label>候補セット数 <input name="sets" type="number" min="1" max="20" value="5"></label>
+    <label>乱数 seed <input name="seed" type="number" value="1"></label>
+    <span class="zoneopts">
+      <label>ゾーン <select name="zones"><option value="auto">自動(最多)</option><option value="LM">低+中</option><option value="MH">中+高</option><option value="LH">低+高</option></select></label>
+      <label>奇数の個数 <select name="odd"><option value="auto">自動(最多)</option><option>0</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      </span>
+    <label class="baseopt">枠内の並べ方 <select name="base"><option value="freq">出現頻度</option><option value="gap">未出現期間</option><option value="ewma">EWMA</option><option value="ensemble">合議</option><option value="golden">ゴールデンゾーン</option><option value="random">ランダム</option></select></label>
+    <button>次回を予測</button>
+  </form>
+  <p id="pdesc" class="desc"></p>
+  <div id="pout"></div>
+</section>
+
+<section id="sim" class="tab">
+  <h2>1 回分の検証</h2>
+  <form id="sf1" class="controls">
+    <label>第 <input name="upto" type="number" min="1" value="100"> 回まで学習 → 次回を照合</label>
+    <label>手法 <select name="method" id="sm1" class="methods"></select></label>
+    <label>直近 n 回 <input name="window" type="number" min="0" value="0"></label>
+    <button>検証</button>
+  </form>
+  <div id="sout1"></div>
+
+  <h2>期間バックテスト(全手法比較)</h2>
+  <form id="sf2" class="controls">
+    <label>第 <input name="from" type="number" min="2" value="101"> 回 〜</label>
+    <label>第 <input name="to" type="number" min="2" value="200"> 回</label>
+    <label>直近 n 回 <input name="window" type="number" min="0" value="0"></label>
+    <button>全手法で実行</button>
+  </form>
+  <p class="desc">各回をその直前までのデータで予測し、実際の当選番号と照合。基準線(理論値)は 43 個から無作為に 6 個選んだ場合の超幾何分布。</p>
+  <div id="sout2"></div>
+</section>
+
+<section id="stats" class="tab">
+  <form id="stf" class="controls">
+    <label>直近 n 回(0=全期間) <input name="window" type="number" min="0" value="0"></label>
+    <button>更新</button>
+  </form>
+  <div id="stout"></div>
+</section>
+</main>
+
+<footer>
+  <p>ロト6 の抽選は独立な無作為試行。どの手法も期待一致数は理論値 6×6/43 ≒ 0.84 個を上回らない。「買い続けたら?」タブで確認できる。</p>
+  <p>file:// で開くと CSV の自動読込が失敗する。<code>python3 -m http.server</code> で開くか「CSV を追加読込」で loto6.csv を選ぶ。最新回の取り込みはブラウザで失敗したら <code>node update.js</code>。</p>
+</footer>
+
+<script src="predict.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
